@@ -1,0 +1,112 @@
+<div class="afinador-root">
+<header class="topbar">
+  <h1>Afinador</h1>
+  <div class="actions">
+    <button id="micToggle" class="primary" aria-pressed="false">Iniciar mic</button>
+    <button id="retryBtn" class="secondary" title="Volver a pedir permiso de micrófono">Reintentar</button>
+    <select id="micSelect" aria-label="Seleccionar micrófono" style="max-width:220px; display:inline-block;"></select>
+  </div>
+</header>
+
+<main class="layout">
+    <!-- chips de instrumento, scrollables -->
+    <aside class="modes" aria-label="Instrumento">
+      <div class="chiprow" id="modeChips">
+        <button class="tag" data-mode="voice" aria-pressed="false">Voz</button>
+        <button class="tag" data-mode="guitar" aria-pressed="false">Guitarra</button>
+        <button class="tag" data-mode="bass" aria-pressed="false">Bajo</button>
+        <button class="tag" data-mode="contrabajo" aria-pressed="false">Contrabajo</button>
+        <button class="tag" data-mode="timple" aria-pressed="false">Timple</button>
+        <button class="tag" data-mode="laud" aria-pressed="false">Laúd</button>
+        <button class="tag" data-mode="bandurria" aria-pressed="false">Bandurria</button>
+        <button class="tag" data-mode="ukulele" aria-pressed="false">Ukelele</button>
+        <button class="tag" data-mode="violin" aria-pressed="false">Violín</button>
+        <button class="tag" data-mode="cello" aria-pressed="false">Cello</button>
+        
+      </div>
+    </aside>
+
+    <section class="tuner">
+      <div class="view-toggle" role="tablist" aria-label="Vista">
+        <button id="viewNeedle" class="pill active" data-view="needle" aria-selected="true" role="tab">Aguja</button>
+        <button id="viewStrobe" class="pill" data-view="strobe" aria-selected="false" role="tab">Estrobo</button>
+      </div>
+
+      <div class="meter">
+        <div class="dial">
+          <svg class="scale-svg" viewBox="0 0 200 120" aria-hidden="true">
+            <g class="arcs"></g>
+            <g class="ticks-svg"></g>
+          </svg>
+          <div class="ticks"></div>
+          <div class="needle" aria-hidden="true"></div>
+          <div class="center-dot" aria-hidden="true"></div>
+        </div>
+
+        <div class="readouts">
+          <div class="note" id="note" role="status" aria-live="polite" aria-atomic="true">—</div>
+          <div class="diff" id="diff" role="status" aria-live="polite" aria-atomic="true">0 ¢</div>
+          <div class="lockpill" id="lockpill" aria-hidden="true">—</div>
+        </div>
+
+        <div class="rms">
+          <div class="bar" id="rmsBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          <div id="clipIcon" class="clip" hidden>CLIP</div>
+        </div>
+
+        <div class="helpers" aria-hidden="true">
+          <span id="leftHint" class="hint">◄ Afloja</span>
+          <span id="rightHint" class="hint">Aprieta ►</span>
+        </div>
+      </div>
+
+      <canvas id="strobe" class="strobe" width="600" height="80" aria-label="Estrobo"></canvas>
+
+      <!-- cuerdas renderizadas por modo -->
+      <div class="strings" id="stringsBox" aria-label="Cuerdas"></div>
+
+      <div id="errorBanner" class="error" role="alert" hidden>
+        No se pudo acceder al micrófono. Revisa permisos o pulsa “Reintentar”.
+      </div>
+    </section>
+
+    <!-- Ajustes al fondo: A4, auto-reanudar -->
+    <section class="settings">
+      <details>
+        <summary>Ajustes</summary>
+        <div class="a4-control" aria-label="Ajuste de diapasón A4">
+          <label for="a4Range">A4</label>
+          <input id="a4Range" type="range" min="400" max="480" step="0.5" />
+          <input id="a4Number" type="number" min="400" max="480" step="0.1" aria-label="A4 en hercios" />
+          <span id="a4Readout" class="a4-readout">A4=440.0 Hz</span>
+        </div>
+        <div class="toggle">
+          <input type="checkbox" id="autoResume" checked />
+          <label for="autoResume">Auto-reanudar micrófono si el sistema lo suspende</label>
+        </div>        
+                <div class="toggle">
+          <input type="checkbox" id="notch50" />
+          <label for="notch50">Filtro notch 50/60 Hz (ruido de red)</label>
+        </div>
+        <div class="toggle">
+          <input type="checkbox" id="haptics" />
+          <label for="haptics">Vibración al afinar (Android)</label>
+        </div>
+        <div class="toggle">
+          <input type="checkbox" id="useFlats" />
+          <label for="useFlats">Mostrar notas en ♭ (en lugar de ♯)</label>
+        </div>
+
+        <div class="toggle">
+          <input type="checkbox" id="keepAwake" checked />
+          <label for="keepAwake">Mantener pantalla activa durante la afinación</label>
+        </div>
+      </details>
+    </section>
+  </main>
+<footer class="bottombar">
+    <span>Estado: <strong id="status">Listo</strong></span>
+    <span class="spacer"></span>
+    <span id="footerA4">A4=440.0 Hz</span>
+  </footer>
+</div>

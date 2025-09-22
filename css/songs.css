@@ -1,0 +1,463 @@
+/* =================================
+   LOS SALINEROS - Grid de canciones y tarjetas
+   ================================= */
+
+/* =============================
+   0) Variables y ajustes globales
+   ============================= */
+:root {
+  /* Ajustes para filtros/chips */
+  --filter-font-size: 0.8rem;
+  --filter-pad-y: 4px;
+  --filter-pad-x: 4px;
+  --filter-gap: 4px;
+  --filter-min-hit: 30px;
+}
+
+/* Respeta usuarios con reducción de movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .song-tools .tool-btn,
+  .song-btn {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* =============================
+   1) Grid de canciones / listado
+   ============================= */
+/* Fijar ancho y evitar zooms extraños en algunos WebView */
+.song-list {
+  width: 100%;
+  max-width: 100vw;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+
+  /* Layout base robusto */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-xs);
+}
+
+/* Si el WebView ignora el media query, fuerza 2 columnas mínimo 150px 
+@media (max-width: 640px) {
+  .song-list {
+    grid-template-columns: repeat(2, minmax(150px, 1fr)) !important;
+  }
+}*/
+
+/* =============================
+   2) Tarjeta de canción
+   ============================= */
+.song-btn {
+  background: var(--bg-surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xs);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-height: 140px;
+  width: 100%;
+  transition: all var(--transition-smooth);
+}
+
+.song-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent-gradient);
+  opacity: 0;
+  transition: opacity var(--transition-smooth);
+}
+
+.song-btn:hover::before,
+.song-btn:focus::before {
+  opacity: 1;
+}
+
+.song-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-strong);
+  border-color: rgba(0, 212, 170, 0.3);
+}
+
+.song-btn:active {
+  transform: translateY(-2px);
+  transition: transform var(--transition-fast);
+}
+
+.song-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.75);
+  outline-offset: 2px;
+}
+
+.song-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: rgb(117, 177, 255);
+  line-height: 1.1;
+  text-decoration: underline;
+}
+
+.song-types {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* =============================
+   3) Etiquetas / pills
+   ============================= */
+.song-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: auto;
+}
+
+.tag-pill {
+  background: rgba(0, 212, 170, 0.15);
+  color: var(--accent-primary);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  border: 1px solid rgba(0, 212, 170, 0.3);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.no-tags {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-style: italic;
+  opacity: 0.7;
+}
+
+/* Estados especiales de canciones (preview de etiquetas) */
+.etiquetas-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+  min-height: 24px;
+}
+.etiqueta-preview {
+  background: rgba(0, 212, 170, 0.1);
+  color: var(--accent-primary);
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid rgba(0, 212, 170, 0.3);
+}
+
+/* =============================
+   4) Iconos (fila 4 columnas fijas)
+   ============================= */
+.icon-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  --icon-size: 1.6rem; /* tamaño del emoji/ícono */
+  --label-size: 0.6rem; /* tamaño del texto */
+}
+
+.icon-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem; /* asegura alineación limpia */
+  text-align: center;
+  color: rgb(227, 235, 114);
+  opacity: 1;
+  transition: opacity 0.2s ease, transform 0.12s ease;
+}
+
+.icon-slot .icon {
+  font-size: var(--icon-size);
+  line-height: 1;
+}
+.icon-slot .label {
+  font-size: var(--label-size);
+}
+
+/* Mantener el hueco sin mostrar el contenido */
+.icon-slot.oculto {
+  visibility: hidden; /* conserva el espacio */
+  pointer-events: none; /* no interactúa */
+}
+
+/* Feedback hover */
+.icon-slot:not(.oculto):hover {
+  transform: translateY(-1px);
+}
+
+/* =============================
+   5) Notificaciones
+   ============================= */
+.notificacion.advertencia .mensaje {
+  color: white;
+}
+
+/* =============================
+   6) Buscador / chips / filtros
+   ============================= */
+#filter-container {
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-search {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.filter-search input[type="search"] {
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0f1218;
+  color: #e5f2ef;
+  min-width: 150px;
+}
+
+.filter-search .search-btn {
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  background: var(--accent-primary);
+  color: #001a14;
+  border: none;
+}
+
+.search-chip {
+  font-weight: 600;
+}
+
+.filters,
+.filters-row,
+.chips-row {
+  gap: var(--filter-gap);
+}
+
+.filter-btn,
+.search-chip,
+.tag {
+  font-size: var(--filter-font-size);
+  padding: var(--filter-pad-y) var(--filter-pad-x);
+  line-height: 1.1;
+  margin: 0;
+  min-height: var(--filter-min-hit);
+  min-width: var(--filter-min-hit);
+}
+
+.filter-btn.active,
+.search-chip.active,
+.tag.active {
+  font-size: var(--filter-font-size);
+  padding: var(--filter-pad-y) var(--filter-pad-x);
+}
+
+.filter-btn > .icon,
+.search-chip > .icon,
+.tag > .icon {
+  margin-right: 6px;
+  transform: translateY(0);
+}
+
+/* Responsive fino para móviles muy pequeños */
+@media (max-width: 480px) {
+  :root {
+    --filter-font-size: 0.8rem;
+    --filter-pad-y: 3px;
+    --filter-pad-x: 3px;
+    --filter-gap: 3px;
+    --filter-min-hit: 30px;
+  }
+}
+
+/* =============================
+   7) Barra de herramientas vertical (derecha)
+   ============================= */
+.song-tools {
+  pointer-events: auto;
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column; /* Siempre en columna */
+  gap: 8px;
+  padding: 8px;
+  background: rgba(20, 20, 20, 0.85);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  z-index: var(--z-song-tools, 12500);
+  align-items: center;
+}
+
+.song-tools .tool-btn {
+  border: none;
+  padding: 6px 6px;
+  min-width: 40px;
+  line-height: 1;
+  border-radius: 10px;
+  background: rgba(241, 241, 241, 0.5);
+  color: #111;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.05s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-tools .tool-btn:hover {
+  background: rgba(241, 241, 241, 0.9);
+}
+.song-tools .tool-btn:active {
+  transform: scale(0.98);
+}
+.song-tools .tool-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.75);
+  outline-offset: 2px;
+  background: rgba(241, 241, 241, 0.8);
+}
+.song-tools .tool-btn[disabled] {
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.song-tools .separator {
+  width: 28px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.4);
+  margin: 4px 0;
+  flex: 0 0 auto;
+}
+
+/* Responsive: mantener SIEMPRE en columna */
+@media (max-width: 480px) {
+  .song-tools {
+    pointer-events: auto;
+    right: calc(10px + env(safe-area-inset-right));
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    flex-direction: column !important;
+    gap: 6px;
+    padding: 6px;
+  }
+  .song-tools .tool-btn {
+    min-width: 36px;
+    padding: 8px 9px;
+  }
+  .song-tools .separator {
+    width: 24px;
+    margin: 3px 0;
+  }
+}
+
+/* =============================
+   8) Bloques de letra y acordes
+   ============================= */
+.linea-acordes,
+.linea-lyrics {
+  margin-bottom: 0.25rem;
+}
+
+.chord-lyrics-block {
+  display: block;
+}
+.chord-lyrics-block .linea {
+  display: block;
+  margin: 0.25rem 0 0.5rem;
+}
+.chord-lyrics-block .monospace {
+  font-family: "roboto-mono", monospace;
+  font-size: var(--reader-font-size);
+  line-height: 1.4;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.chord-lyrics-block .chord-text {
+  opacity: 0.95;
+  margin-bottom: 0.1rem;
+}
+.chord-lyrics-block .lyric-text {
+  opacity: 0.92;
+}
+.chord-lyrics-block .chord-text code {
+  font: inherit;
+  background: none;
+  padding: 0;
+  border: 0;
+}
+
+/* =============================
+   9) Utilidades / generales
+   ============================= */
+.hidden {
+  display: none !important;
+}
+
+.form-container {
+  z-index: 11000;
+}
+
+.app-title {
+  -webkit-touch-callout: none; /* iOS: evita menú de “copiar/definir” */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* =============================
+   10) Modal: tamaño base del lector + pestaña ACORDES
+   ============================= */
+/* Tamaño base del lector dentro del modal */
+#song-modal .modal-body {
+  --reader-font-size: 14px;
+}
+
+/* Aplicar el tamaño a LETRAS y a ACORDES (herencia forzada por WebViews) */
+#song-modal .modal-body .lyrics-content,
+#song-modal .modal-body .chord-lyrics-block,
+#song-modal .modal-body .chord-lyrics-block .monospace,
+#song-modal .modal-body .chord-lyrics-block .chord-text code {
+  font-size: var(--reader-font-size) !important;
+}
+
+/* Interlineado específico para la pestaña ACORDES (compacto y legible) */
+#song-modal .modal-body #tab-acordes .chord-lyrics-block .monospace {
+  line-height: 1.25 !important; /* compacta acorde + letra */
+}
+
+#song-modal .modal-body #tab-acordes .linea-acordes {
+  line-height: 1 !important; /* acordes bien pegados */
+  margin-bottom: 0.05rem !important;
+}
+
+#song-modal .modal-body #tab-acordes .linea-lyrics {
+  line-height: 1.25 !important; /* acompasa con monoespaciado */
+  margin-bottom: 0.2rem !important;
+}
+
+/* Por si algún estilo anterior fijaba el tamaño en acordes */
+#song-modal .modal-body .chord-lyrics-block code,
+#song-modal .modal-body .chord-lyrics-block pre {
+  font-size: inherit !important;
+}

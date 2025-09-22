@@ -1,0 +1,617 @@
+/* =================================
+   modals.css - Estilos para modales y overlays
+   ================================= */
+
+/* -----------------------------
+   Modal principal (overlay)
+   ----------------------------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100svh;
+  height: 100dvh; /* mejor que 100vh en móviles modernos */
+  height: 100vh; /* fallback */
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(20px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal-overlay);
+  padding: var(--space-xs);
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--transition-smooth, 0.2s);
+  pointer-events: auto;
+  z-index: var(--z-modal-overlay);
+}
+
+/* Estado visible (compatibilidad con patrón antiguo) */
+.modal:not(.hidden) {
+  opacity: 1;
+  visibility: visible;
+  display: flex;
+}
+
+/* Alternativa/compatibilidad: activar display con .show */
+.modal.show {
+  display: flex;
+}
+
+/* -----------------------------
+   Contenido del modal
+   ----------------------------- */
+.modal-content,
+.modal__content {
+  position: relative;
+  background: var(--bg-surface, #111);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-lg, 16px);
+  width: 100%;
+  max-width: 500px; /* tu valor original */
+  height: 100%; /* NUEVO que querías mantener */
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overflow-y: auto;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-strong, 0 10px 40px rgba(0, 0, 0, 0.4));
+  font-size: 0.8rem; /* Ajuste de fuente que tenías */
+  line-height: 1.2;
+  z-index: var(--z-modal-content);
+}
+
+/* Evitar interferencias de stacking context internos */
+.modal .modal-content *,
+.modal .modal__content * {
+  isolation: isolate;
+}
+
+/* -----------------------------
+   Cierre del modal
+   ----------------------------- */
+.modal-close {
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  z-index: var(--z-popover); /* por encima de contenido */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(244, 67, 54, 0.1);
+  color: var(--error);
+  font-size: 1.5rem;
+  cursor: pointer;
+  border: 1px solid rgba(244, 67, 54, 0.3);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all var(--transition-smooth, 0.2s);
+}
+
+.modal-close:hover {
+  background: rgba(244, 67, 54, 0.2);
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(244, 67, 54, 0.4);
+}
+
+/* Bonus: atenúa el FAB cuando haya cualquier modal abierto */
+body.modal-open #open-calendar-btn {
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.25;
+  transition: opacity var(--transition-smooth, 0.2s);
+}
+
+/* -----------------------------
+   Título estilizado
+   ----------------------------- */
+#modal-title {
+  text-align: center;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+  padding: var(--space-lg);
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Asegurar negritas visibles SOLO dentro de modales */
+.modal strong,
+#calendar-modal strong,
+#event-detail-modal strong {
+  color: rgb(236, 236, 147);
+  font-weight: 700;
+}
+
+/* -----------------------------
+   Toolbars/controles dentro del modal
+   (barra de tamaño de fuente, sliders, etc.)
+   ----------------------------- */
+.modal .modal-toolbar,
+.modal .toolbar,
+.modal .font-size-toolbar,
+.modal .font-zoom,
+.modal .slider,
+.modal [data-role="toolbar"] {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-popover); /* SIEMPRE por encima del contenido */
+}
+
+/* Variante fija para toolbars flotantes dentro del modal */
+.modal .modal-toolbar.is-fixed,
+.modal .font-size-toolbar.is-fixed,
+.modal .font-zoom.is-fixed {
+  position: fixed;
+  right: var(--space-md, 16px);
+  top: var(--space-md, 16px);
+  z-index: var(--z-popover);
+}
+
+/* --- Toolbar específica del editor de repertorio --- */
+.modal .modal-toolbar {
+  position: sticky;
+  top: 0;
+  background: rgba(20, 20, 25, 0.9);
+  backdrop-filter: blur(6px);
+  z-index: var(--z-popover, 50);
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: grid;
+  grid-template-columns: 1fr auto auto; /* buscador | publicar | guardar */
+  gap: 0.5rem;
+}
+.modal .modal-toolbar input[type="search"] {
+  width: 100%;
+}
+
+/* Si por arquitectura el slider/toolbar se inyecta en <body> (fuera del modal),
+   añade la clase .global al nodo para elevarlo por encima del overlay. */
+.font-size-toolbar.global,
+.font-zoom.global,
+.popover.global,
+.rc-slider.global {
+  position: fixed;
+  z-index: calc(var(--z-modal-overlay) + 200);
+}
+
+/* -----------------------------
+   Pestañas del modal
+   ----------------------------- */
+.modal-tabs {
+  display: flex;
+  background: var(--bg-elevated, #181818);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tab-btn {
+  flex: 1;
+  padding: var(--space-md);
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #aaa);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all var(--transition-smooth, 0.2s);
+  position: relative;
+}
+
+.tab-btn::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 3px;
+  background: var(--accent-gradient);
+  border-radius: 2px;
+  transform: translateX(-50%);
+  transition: width var(--transition-smooth, 0.2s);
+}
+
+.tab-btn:focus {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.tab-btn:hover {
+  color: var(--text-tertiary, #ddd);
+}
+
+.tab-btn.active {
+  color: var(--accent-primary);
+}
+
+.tab-btn.active::after {
+  width: 80%;
+}
+
+/* -----------------------------
+   Cuerpo y contenidos de tabs
+   ----------------------------- */
+/* Mejoras tipográficas para letras dentro de modal */
+.modal-body {
+  line-height: 1.4;
+  font-size: 14px;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  flex: 1;
+  padding: var(--space-md);
+  overflow-y: auto;
+  background: var(--bg-surface, #111);
+}
+
+/* === Alineación acordes+letras y tamaño compartido === */
+.modal-body {
+  --reader-font-size: 14px;
+}
+
+.tab-content {
+  display: none;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* -----------------------------
+   Botones de acción
+   ----------------------------- */
+.modal-actions {
+  display: flex;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--bg-elevated, #181818);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-action {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border: none;
+  border-radius: var(--radius-md, 12px);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all var(--transition-smooth, 0.2s);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-edit {
+  background: rgba(0, 212, 170, 0.15);
+  color: var(--accent-primary);
+  border: 1px solid rgba(0, 212, 170, 0.3);
+}
+
+.btn-edit:hover {
+  background: rgba(0, 212, 170, 0.25);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow, 0 0 20px rgba(0, 212, 170, 0.35));
+}
+
+.btn-delete {
+  background: rgba(244, 67, 54, 0.15);
+  color: var(--error);
+  border: 1px solid rgba(244, 67, 54, 0.3);
+}
+
+.btn-delete:hover {
+  background: rgba(244, 67, 54, 0.25);
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(244, 67, 54, 0.4);
+}
+
+/* =================================
+   Estilos para contenido HTML en modales
+   ================================= */
+.letra-content,
+.melodia-content {
+  font-family: var(--font-mono, ui-monospace, Menlo, Consolas, monospace);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--text-primary, #eee);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.letra-content strong,
+.melodia-content strong {
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+.letra-content em,
+.melodia-content em {
+  color: var(--accent-secondary);
+  font-style: italic;
+}
+
+#song-modal .modal-body #tab-letra .letra-content u,
+#song-modal .modal-body #tab-melodia .melodia-content u {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-primary);
+}
+
+#song-modal .modal-body #tab-letra .letra-content br,
+#song-modal .modal-body #tab-melodia .melodia-content br {
+  line-height: 2;
+}
+
+#song-modal .modal-body #tab-letra .letra-content p,
+#song-modal .modal-body #tab-melodia .melodia-content p {
+  margin: var(--space-sm) 0;
+  line-height: 1.4;
+}
+
+/* Formularios */
+.form-tab-content textarea {
+  font-family: var(--font-mono, ui-monospace, Menlo, Consolas, monospace);
+  line-height: 1.5;
+}
+
+/* Placeholder con mejor formato para campos HTML */
+.form-tab-content textarea[name="letra"]::placeholder,
+.form-tab-content textarea[name="acordes"]::placeholder,
+.form-tab-content textarea[name="melodia"]::placeholder {
+  font-family: var(--font-mono, ui-monospace, Menlo, Consolas, monospace);
+  opacity: 0.6;
+  line-height: 1.4;
+}
+
+/* Indicadores visuales para campos con HTML */
+.form-field label[for="letra"]::after,
+.form-field label[for="melodia"]::after {
+  content: "🏷️ HTML";
+  font-size: 0.7rem;
+  background: var(--accent-primary);
+  color: white;
+  padding: 1px 4px;
+  border-radius: 3px;
+  margin-left: var(--space-xs);
+  opacity: 0.8;
+}
+
+/* Mejoras de accesibilidad */
+.letra-content:focus,
+.melodia-content:focus {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* =================================
+   Calendario a pantalla completa (FULLCALENDAR FIX)
+   ================================= */
+
+/* Botón para abrir calendario (lo atenúas cuando hay modal abierto) */
+#open-calendar-btn {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: var(--z-popover);
+  background-color: #4caf50;
+  color: white;
+  padding: 0.5em 0.5em;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Overlay del calendario (full-bleed) */
+#calendar-modal {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100svh;
+  height: 100dvh;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: none;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+  z-index: var(--z-modal-overlay);
+}
+
+#calendar-modal.show {
+  display: flex;
+}
+
+.calendar-modal-content {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 8px;
+  border-radius: 0;
+  background: var(--bg-elevated, rgba(22, 22, 22, 0.92));
+  box-shadow: none;
+  max-width: 100%;
+  max-height: 100%;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* Botón de cierre del calendario por encima */
+#calendar-modal .close-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 2rem;
+  color: #ffffff;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: var(--z-popover);
+}
+
+/* Contenedor de FullCalendar ocupa todo el alto */
+#fullcalendar {
+  flex: 1 1 auto;
+  min-height: 0; /* clave para que flex hijos no se colapsen */
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Forzar que el arnés de la vista tenga 100% de alto dentro del modal */
+#fullcalendar .fc,
+#fullcalendar .fc-view-harness,
+#fullcalendar .fc-view-harness-active {
+  height: 100% !important;
+}
+
+/* Evitar scrollers internos minúsculos */
+#fullcalendar .fc-scroller,
+#fullcalendar .fc-scrollgrid,
+#fullcalendar .fc-scrollgrid-section > td {
+  height: 100%;
+}
+
+.fc-theme-standard,
+.fc {
+  --fc-page-bg-color: #1e1e1e;
+  --fc-neutral-bg-color: #2a2a2a;
+  --fc-border-color: #444;
+  --fc-button-bg-color: #4caf50;
+  --fc-button-border-color: #4caf50;
+  --fc-button-hover-bg-color: #43a047;
+  --fc-button-active-bg-color: #388e3c;
+  --fc-button-text-color: #fff;
+  --fc-today-bg-color: #2e7d32;
+  --fc-event-bg-color: #66bb6a;
+  --fc-event-border-color: #388e3c;
+  --fc-event-text-color: #000;
+  color: #fff;
+}
+
+/* =================================
+   Ajustes específicos: pestaña ACORDES
+   ================================= */
+#song-modal .modal-body #tab-acordes .chord-lyrics-block .monospace {
+  line-height: 1.25 !important;
+}
+
+#song-modal .modal-body #tab-acordes .linea-acordes {
+  line-height: 1 !important;
+  margin-bottom: 0.05rem !important;
+}
+
+#song-modal .modal-body #tab-acordes .linea-lyrics {
+  line-height: 1.25 !important;
+  margin-bottom: 0.2rem !important;
+}
+
+/* =================================
+   Fullscreen modal layout para herramientas
+   ================================= */
+.modal-fullscreen {
+  padding: 0;
+  background: rgba(0, 0, 0, 0.95);
+}
+
+.modal-fullscreen .modal-content,
+.modal-fullscreen .modal__content {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* === Override fullscreen modal dimensions (ensures calendar truly fills screen) === */
+.modal.modal-fullscreen {
+  align-items: stretch;
+  justify-content: stretch;
+}
+.modal-fullscreen .modal-content,
+.modal-fullscreen .modal__content {
+  width: 100vw;
+  height: 100svh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Auto patch: canonical hidden state for modals */
+.modal.hidden {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Enlaces setlist */
+.setlist-link {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.45rem;
+  cursor: pointer;
+  font: inherit;
+}
+.setlist-link:hover {
+  text-decoration: underline;
+}
+
+/* Drag & drop feedback */
+.repertorio-ol li.dragging {
+  opacity: 0.6;
+}
+
+/* Catálogo */
+.repertorio-editor .catalog .cat-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.45rem 0.5rem;
+  margin: 0.15rem 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 0.6rem;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.repertorio-editor .catalog .cat-item:hover {
+  transform: translateY(-1px);
+}
+
+/* === Overrides: asegurar que el modal de canción queda por encima del modal de evento === */
+#song-modal {
+  z-index: var(--z-song-modal);
+}
+#song-modal .modal-content {
+  z-index: calc(var(--z-song-modal) + 10);
+}
+
+/* stacking-safety */
+.modal {
+  z-index: var(--z-modal-overlay);
+}
+.modal-content {
+  z-index: var(--z-modal-content);
+}

@@ -1,0 +1,440 @@
+/* =================================
+RESPONSIVE CSS - src/css/responsive.css
+Estrategia: mobile-first + ajustes por breakpoint
+================================= */
+
+/* -----------------------------
+Base (mobile first)
+----------------------------- */
+
+/* Lista de canciones: 2 columnas en móvil */
+.song-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(var(--card-min-mobile, 140px), 1fr));
+  gap: var(--space-md, 1rem);
+  /* espacio inferior por FAB */
+  padding: 0 var(--space-md, 1rem) 100px;
+}
+
+/* Botón tarjeta y tipografías base en móvil */
+.song-btn {
+  padding: var(--space-sm, 0.75rem);
+  min-height: 100px;
+  font-size: 0.9rem;
+}
+.song-title {
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+.song-types {
+  font-size: 0.75rem;
+}
+.tag-pill {
+  font-size: 0.7rem;
+  padding: 0.15rem 0.4rem;
+}
+
+/* Modales base en móvil */
+.modal {
+  padding: var(--space-sm, 0.75rem);
+}
+.modal-content {
+  border-radius: var(--radius-md, 12px);
+  /* Altura segura móvil con fallbacks */
+  max-height: 95dvh;
+  max-height: 95svh;
+  max-height: calc(100vh - 10px);
+}
+.modal-body {
+  padding: var(--space-md, 1rem);
+}
+.modal-actions,
+.form-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm, 0.75rem);
+  padding: var(--space-md, 1rem);
+}
+
+/* Tabs/Contenedores en formularios móviles */
+.form-tab-btn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs, 0.5rem);
+  font-size: 0.85rem;
+  padding: var(--space-sm, 0.75rem) var(--space-md, 1rem);
+}
+.tab-indicator {
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+}
+.form-tab-content {
+  padding: var(--space-md, 1rem);
+}
+
+.textarea-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs, 0.5rem);
+}
+
+.etiquetas-preview {
+  max-height: 80px;
+  overflow-y: auto;
+}
+.acordes-preview {
+  font-size: 0.8rem;
+}
+.linea-lyrics {
+  font-size: 0.8rem;
+}
+
+.contenedor-acordes {
+  padding: var(--space-xs, 0.5rem);
+  margin-top: var(--space-lg, 1.25rem);
+}
+.diagrama-acorde {
+  margin: 2px;
+  padding: var(--space-xs, 0.5rem);
+}
+.diagrama-acorde svg {
+  width: 50px;
+}
+
+.multiTrackPlayer {
+  padding: var(--space-xs, 0.5rem);
+}
+
+/* Barra de estado y filtros en móvil */
+#status-bar {
+  padding: var(--space-sm, 0.75rem) var(--space-md, 1rem);
+  margin-bottom: var(--space-md, 1rem);
+}
+.status-pill {
+  font-size: 0.8rem;
+  padding: var(--space-xs, 0.5rem) var(--space-sm, 0.75rem);
+}
+#filter-container {
+  padding: 0 var(--space-xs, 0.5rem) var(--space-xs, 0.5rem);
+}
+.filter-btn {
+  padding: var(--space-xs, 0.5rem) var(--space-xs, 0.5rem);
+  font-size: 0.85rem;
+  min-height: 36px; /* target táctil mínimo */
+}
+
+/* Títulos y cierres */
+.app-title {
+  font-size: 1.5rem;
+  padding: var(--space-md, 1rem);
+}
+.btn-add-floating {
+  width: 56px;
+  height: 56px;
+  font-size: 1.3rem;
+  position: fixed;
+  right: calc(var(--space-md, 1rem) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--space-lg, 1.25rem) + env(safe-area-inset-bottom, 0px));
+}
+.modal-close,
+.btn-close-form {
+  width: 44px;
+  height: 44px;
+  font-size: 1.3rem;
+  top: calc(var(--space-sm, 0.75rem) + env(safe-area-inset-top, 0px));
+  right: calc(var(--space-sm, 0.75rem) + env(safe-area-inset-right, 0px));
+}
+#modal-title {
+  font-size: 1.3rem;
+  padding: var(--space-lg, 1.25rem) var(--space-md, 1rem)
+    var(--space-sm, 0.75rem);
+}
+
+/* Toasts */
+.toast {
+  margin: 0 var(--space-md, 1rem);
+  bottom: calc(var(--space-lg, 1.25rem) + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-sm, 0.75rem) var(--space-md, 1rem);
+  font-size: 0.9rem;
+}
+
+/* Evitar zoom raro en inputs en iOS/Chrome */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+/* -----------------------------
+XS móviles (≤360px)
+Mantener 2 columnas, ajustando mínimos/gaps
+----------------------------- */
+@media (max-width: 360px) {
+  :root {
+    --card-min-mobile: var(--card-min-mobile-xs, 120px);
+  }
+
+  .app-title {
+    font-size: 1.15rem !important;
+    padding: var(--space-md, 1rem) var(--space-sm, 0.5rem) !important;
+  }
+
+  .menu-fab > summary {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .modal-content {
+    max-width: 95vw !important;
+  }
+
+  .song-list {
+    gap: var(--space-xs, 0.5rem);
+    grid-template-columns: repeat(
+      2,
+      minmax(var(--card-min-mobile, 120px), 1fr)
+    );
+  }
+
+  .song-btn {
+    padding: var(--space-xs, 0.5rem);
+    min-height: 90px;
+  }
+
+  .song-title {
+    font-size: 0.85rem;
+  }
+  .song-types {
+    font-size: 0.7rem;
+  }
+  .tag-pill {
+    font-size: 0.65rem;
+    padding: 0.1rem 0.3rem;
+  }
+}
+
+/* -----------------------------
+SM móviles (≤480px)
+Mantener 2 columnas, refinar gaps/padding
+----------------------------- */
+@media (max-width: 480px) {
+  .song-list {
+    padding: 0 var(--space-md, 1rem) 100px; /* se mantiene, solo ajusto gap */
+    gap: var(--space-sm, 0.75rem);
+    grid-template-columns: repeat(2, minmax(130px, 1fr));
+  }
+}
+
+/* -----------------------------
+Móvil landscape (≤896px, altura ≥380px)
+Permitir 3 columnas y tabs en columna
+----------------------------- */
+@media (max-width: 896px) and (orientation: landscape) and (min-height: 380px) {
+  .app-title {
+    padding: var(--space-sm, 0.75rem) var(--space-md, 1rem);
+    font-size: 1.2rem;
+  }
+
+  .song-list {
+    grid-template-columns: repeat(3, minmax(140px, 1fr));
+  }
+
+  .form-container {
+    flex-direction: row;
+  }
+  .form-tabs {
+    flex-direction: column;
+    width: 200px;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: none;
+    justify-content: flex-start;
+  }
+  .form-tab-btn {
+    justify-content: flex-start;
+    text-align: left;
+    border-radius: 0;
+  }
+  .form-tab-btn::after {
+    left: 0;
+    bottom: 50%;
+    width: 3px;
+    height: 0;
+    transform: translateY(50%);
+  }
+  .form-tab-btn.active::after {
+    height: 80%;
+  }
+}
+
+/* -----------------------------
+Tablets (641px–1024px)
+3 columnas cómodas, modal más ancho, FAB grande
+----------------------------- */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .song-list {
+    grid-template-columns: repeat(
+      3,
+      minmax(var(--card-min-tablet, 200px), 1fr)
+    );
+    gap: var(--space-lg, 1.25rem);
+  }
+  .modal-content {
+    max-width: 600px;
+  }
+  .btn-add-floating {
+    width: 70px;
+    height: 70px;
+    font-size: 1.6rem;
+  }
+}
+
+/* -----------------------------
+Desktop estrecho (1025px–1439px)
+Auto-fit con min elástico + ajustes de modal/FAB
+----------------------------- */
+@media (min-width: 1025px) and (max-width: 1439px) {
+  .song-list {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(clamp(220px, 24vw, var(--card-min-desktop, 260px)), 1fr)
+    );
+    gap: var(--space-lg, 1.25rem);
+    padding: 0 var(--space-lg, 1.25rem) var(--space-xxl, 2rem);
+  }
+
+  .modal-content {
+    max-width: 700px;
+  }
+
+  .btn-add-floating {
+    width: 72px;
+    height: 72px;
+    font-size: 1.7rem;
+    bottom: calc(var(--space-xxl, 2rem) + env(safe-area-inset-bottom, 0px));
+    right: calc(var(--space-xxl, 2rem) + env(safe-area-inset-right, 0px));
+  }
+
+  .form-container {
+    border-radius: var(--radius-lg, 16px);
+    margin: var(--space-lg, 1.25rem);
+    /* Usar dvh con fallback para evitar el bug de 100vh móvil */
+    height: calc(100dvh - 2 * var(--space-lg, 1.25rem));
+    height: calc(100svh - 2 * var(--space-lg, 1.25rem));
+    height: calc(100vh - 2 * var(--space-lg, 1.25rem));
+    box-shadow: var(--shadow-strong, 0 10px 30px rgba(0, 0, 0, 0.35));
+  }
+
+  .toast {
+    bottom: calc(var(--space-xxl, 2rem) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* -----------------------------
+Extra grandes (≥1440px)
+Limitar ancho máximo y centrar
+----------------------------- */
+@media (min-width: 1440px) {
+  .song-list {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+  .modal-content {
+    max-width: 800px;
+  }
+  .app-title {
+    font-size: 2.5rem;
+  }
+}
+
+/* -----------------------------
+Altura de pantalla reducida (≤600px)
+----------------------------- */
+@media (max-height: 600px) {
+  .modal-content {
+    max-height: 95dvh;
+    max-height: 95svh;
+  }
+  .form-container {
+    height: 100dvh;
+    height: 100svh;
+  }
+  .app-title {
+    padding: var(--space-sm, 0.75rem) var(--space-md, 1rem);
+  }
+  #status-bar {
+    padding: var(--space-sm, 0.75rem) var(--space-md, 1rem);
+    margin-bottom: var(--space-sm, 0.75rem);
+  }
+  .song-btn {
+    min-height: 80px;
+    padding: var(--space-sm, 0.75rem);
+  }
+}
+
+/* -----------------------------
+Dispositivos táctiles
+----------------------------- */
+@media (hover: none) and (pointer: coarse) {
+  .song-btn:hover,
+  .filter-btn:hover,
+  .btn-add-floating:hover {
+    transform: none;
+    color: inherit;
+    border-color: inherit;
+    box-shadow: none;
+  }
+  .song-btn:active {
+    transform: scale(0.98);
+  }
+  .btn-add-floating:active {
+    transform: scale(0.9);
+  }
+  .form-tab-btn {
+    min-height: 48px;
+  }
+}
+
+/* -----------------------------
+Impresión
+----------------------------- */
+@media print {
+  .btn-add-floating,
+  .modal-close,
+  .btn-close-form,
+  #filter-container,
+  .modal-actions,
+  .form-buttons {
+    display: none !important;
+  }
+
+  .song-list {
+    display: block;
+  }
+  .song-btn {
+    display: block;
+    margin-bottom: var(--space-lg, 1.25rem);
+    break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
+  .app-title {
+    color: #000;
+    background: none;
+  }
+}
+
+/* -----------------------------
+Ajuste de tamaño de texto automático en iOS (≤640px)
+----------------------------- */
+@media (max-width: 640px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Cobertura para 481px–640px, consistente con 480px e inferior */
+  .song-list {
+    grid-template-columns: repeat(2, minmax(150px, 1fr));
+  }
+}

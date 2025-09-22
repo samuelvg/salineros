@@ -1,0 +1,173 @@
+/* =================================
+   LOS SALINEROS - Archivo principal CSS
+   Importa todos los módulos de estilos
+   ================================= */
+
+/* ===== 1. Variables y configuración base ===== */
+@import url("./variables.css");
+
+/* ===== 2. Fuentes (antes de layout si este usa familias) ===== */
+@import url("./fonts.css");
+
+/* ===== 3. Layout y estructura general ===== */
+@import url("./layout.css");
+
+/* ===== 4. Componentes ===== */
+@import url("./songs.css");        /* Componentes de canciones */
+@import url("./modals.css");       /* Modals y overlays */
+@import url("./forms.css");        /* Formularios y validación */
+@import url("./chords-audio.css"); /* Acordes y reproductor de audio */
+@import url("./calendar.css");     /* Calendario */
+
+/* ===== 5. Animaciones y efectos ===== */
+@import url("./animations.css");
+
+/* ===== 6. Utilidades (opcional): badges, helpers, hotfix, etc. ===== */
+/* Hotfix visible - 2025-09-17
+:root{ --hotfix-build: "2025-09-17-4"; }
+body::after{
+  content: var(--hotfix-build);
+  position: fixed; right: 8px; bottom: 8px;
+  font: 12px/1.2 system-ui; opacity: .55; letter-spacing: .2px;
+  pointer-events: none; z-index: 999999;
+}*/
+
+/* ===== 7. Responsive y media queries (DEBE ir al final de todo) ===== */
+@import url("./responsive.css");
+
+/* =================================================================== */
+/* ======================  ESTILOS LOCALES  ========================== */
+/* =================================================================== */
+
+/* ----- Admin UI ----- */
+/* Consejo: mantén un solo FAB de administración.
+   Si .fab-admin es el actual, elimina #admin-toggle del HTML & CSS. */
+
+#admin-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: #444;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+  cursor: pointer;
+  z-index: var(--z-admin-fab);
+}
+
+/* Estado por defecto: oculto para usuarios no admin */
+.admin-only {
+  display: none;
+}
+
+/* Al activar modo admin (p.ej., <body class="admin-on">) */
+.admin-on .admin-only {
+  display: inline-flex;
+}
+
+.fab-admin {
+  position: fixed;
+  right: 16px;
+  top: 16px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  font-size: 22px;
+  background: #0d6efd;
+  color: #fff;
+  z-index: var(--z-admin-fab);
+}
+
+/* ===== Menú flotante (sustituye al botón calendario) ===== */
+.menu-fab {
+  position: fixed;
+  left: calc(16px + env(safe-area-inset-left));
+  top: 16px;
+  z-index: var(--z-admin-fab);
+}
+
+/* Asumimos <details class="menu-fab"> */
+.menu-fab > summary {
+  list-style: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 20, 20, 0.85);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  cursor: pointer;
+  user-select: none;
+}
+
+.menu-fab[open] > summary {
+  background: rgba(40, 40, 40, 0.9);
+}
+
+.menu-fab .menu-list {
+  position: absolute;
+  left: 0;
+  right: auto;
+  margin-top: 8px;
+  list-style: none;
+  padding: 8px;
+  display: grid;
+  gap: 6px;
+  background: rgba(20, 20, 20, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  min-width: 200px;
+  max-width: min(280px, calc(100vw - 24px)); /* pantallas estrechas */
+  transform-origin: top left; /* animación abre hacia la derecha */
+  max-height: min(70vh, 480px); /* evita salirse por abajo */
+  overflow: auto;
+}
+
+.menu-fab .menu-list button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.menu-fab .menu-list button:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Accesibilidad extra */
+.menu-fab .menu-list button:focus-visible {
+  outline: 2px solid rgba(255,255,255,0.65);
+  outline-offset: 2px;
+}
+.menu-fab .menu-list button:active {
+  transform: translateY(1px);
+}
+
+/* === Auto patch: ocultar FABs mientras un modal está abierto === */
+body.modal-open .menu-fab,
+body.modal-open .fab-admin {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
+/* Evitar scroll de fondo al abrir modal
+   (asegúrate de que el contenedor del modal tenga overflow:auto) */
+body.modal-open {
+  overflow: hidden;
+  /* touch-action: none;  <-- quítalo salvo que tengas un bug concreto */
+}
